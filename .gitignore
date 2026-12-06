@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local research material: OPS guide PDF and third-party sample responses
+# whose licences don't allow redistribution. Reference only, never committed.
+.research/
+
+# Outputs of the live scripts (may contain bulky OPS responses)
+scripts/out/
