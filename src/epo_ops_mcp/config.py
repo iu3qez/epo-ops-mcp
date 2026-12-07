@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     ops_max_terms: int = Field(default=20, ge=2)
     ops_max_retries: int = Field(default=5, ge=0)
     cache_ttl_s: float = Field(default=3600.0, ge=0)
+    # Parsed pages of up to 100 records; ~0.3 MB each with abstracts.
+    cache_max_pages: int = Field(default=300, ge=0)
 
     log_level: str = "INFO"
 
