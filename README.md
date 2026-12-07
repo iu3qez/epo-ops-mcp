@@ -43,6 +43,9 @@ The server runs as a **stdio child of [mcp-proxy](https://github.com/sparfenyuk/
 The proxy adds OAuth 2.1, TLS and routing. The transport can be changed through the
 `EPO_TRANSPORT` environment variable (plan §1, A3).
 
+Step-by-step setup, including the separate venv and why missing credentials must not stop
+the proxy: [`docs/deploy-mcp-proxy.md`](docs/deploy-mcp-proxy.md).
+
 ## Development
 
 ```bash

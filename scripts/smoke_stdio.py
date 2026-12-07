@@ -8,6 +8,12 @@ Starts `epo-ops-mcp` from this repo with NO credentials in a temporary
 directory (so no .env is read) and checks plan A8: the server starts, does
 the legacy initialize handshake, lists 5 tools, answers ops_status, and
 reports missing credentials as a tool error instead of dying.
+
+Any other server command can follow `--`, e.g. the venv baked into the
+mcp-proxy image:
+
+    uv run --no-project --with "mcp>=1.30,<2" python scripts/smoke_stdio.py -- \
+        docker run -i --rm --entrypoint /opt/epo-ops-mcp/bin/epo-ops-mcp IMAGE
 """
 
 from __future__ import annotations
@@ -33,17 +39,16 @@ EXPECTED = {
 }
 
 
-async def main() -> int:
+async def main(argv: list[str]) -> int:
     print(f"client: mcp {version('mcp')}")
     env = {k: os.environ[k] for k in ("PATH", "HOME", "UV_CACHE_DIR") if k in os.environ}
     env["LOG_LEVEL"] = "DEBUG"
+    command = argv[argv.index("--") + 1 :] if "--" in argv else []
+    if not command:
+        command = ["uv", "run", "--quiet", "--project", str(REPO), "epo-ops-mcp"]
+    print(f"server: {' '.join(command)}")
     with tempfile.TemporaryDirectory() as cwd:
-        params = StdioServerParameters(
-            command="uv",
-            args=["run", "--quiet", "--project", str(REPO), "epo-ops-mcp"],
-            env=env,
-            cwd=cwd,
-        )
+        params = StdioServerParameters(command=command[0], args=command[1:], env=env, cwd=cwd)
         async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
             init = await asyncio.wait_for(session.initialize(), 60)
             print(f"protocol: {init.protocolVersion}, server: {init.serverInfo.name}")
@@ -68,4 +73,4 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    sys.exit(asyncio.run(main(sys.argv[1:])))
