@@ -1,0 +1,300 @@
+{
+ "_comment": "SYNTHETIC fixture written for the tests (invented documents, not OPS output). Shape follows OPS search/biblio JSON (BadgerFish). Replace/complement with real probe captures.",
+ "ops:world-patent-data": {
+  "@xmlns": {
+   "ops": "http://ops.epo.org",
+   "$": "http://www.epo.org/exchange"
+  },
+  "ops:biblio-search": {
+   "@total-result-count": "154",
+   "ops:query": {
+    "@syntax": "CQL",
+    "$": "ic=C14C"
+   },
+   "ops:range": {
+    "@begin": "1",
+    "@end": "3"
+   },
+   "ops:search-result": {
+    "exchange-documents": [
+     {
+      "exchange-document": {
+       "@system": "ops.epo.org",
+       "@family-id": "90000001",
+       "@country": "CN",
+       "@doc-number": "122900001",
+       "@kind": "A",
+       "bibliographic-data": {
+        "publication-reference": {
+         "document-id": [
+          {
+           "@document-id-type": "docdb",
+           "country": {
+            "$": "CN"
+           },
+           "doc-number": {
+            "$": "122900001"
+           },
+           "kind": {
+            "$": "A"
+           },
+           "date": {
+            "$": "20261023"
+           }
+          },
+          {
+           "@document-id-type": "epodoc",
+           "doc-number": {
+            "$": "CN122900001A"
+           },
+           "date": {
+            "$": "20261023"
+           }
+          }
+         ]
+        },
+        "classifications-ipcr": {
+         "classification-ipcr": [
+          {
+           "@sequence": "1",
+           "text": {
+            "$": "D06N   3/   00            A I                    "
+           }
+          },
+          {
+           "@sequence": "2",
+           "text": {
+            "$": "D06N   3/   14            A I"
+           }
+          },
+          {
+           "@sequence": "3",
+           "text": {
+            "$": "C14C  13/  0525           A I"
+           }
+          },
+          {
+           "@sequence": "4",
+           "text": {
+            "$": "D06N   3/   14            A I"
+           }
+          }
+         ]
+        },
+        "application-reference": {
+         "@doc-id": "1",
+         "document-id": [
+          {
+           "@document-id-type": "docdb",
+           "country": {
+            "$": "CN"
+           },
+           "doc-number": {
+            "$": "202610980713"
+           },
+           "kind": {
+            "$": "A"
+           },
+           "date": {
+            "$": "20260702"
+           }
+          },
+          {
+           "@document-id-type": "original",
+           "doc-number": {
+            "$": "202610980713.4"
+           }
+          }
+         ]
+        },
+        "parties": {
+         "applicants": {
+          "applicant": [
+           {
+            "@sequence": "1",
+            "@data-format": "epodoc",
+            "applicant-name": {
+             "name": {
+              "$": "UNIV SHAANXI SCIENCE & TECH [CN]"
+             }
+            }
+           },
+           {
+            "@sequence": "2",
+            "@data-format": "epodoc",
+            "applicant-name": {
+             "name": {
+              "$": "EXAMPLE LEATHER TECH CO LTD [CN]"
+             }
+            }
+           },
+           {
+            "@sequence": "1",
+            "@data-format": "original",
+            "applicant-name": {
+             "name": {
+              "$": "陕西科技大学"
+             }
+            }
+           },
+           {
+            "@sequence": "2",
+            "@data-format": "original",
+            "applicant-name": {
+             "name": {
+              "$": "示例皮革科技股份有限公司"
+             }
+            }
+           }
+          ]
+         },
+         "inventors": {
+          "inventor": [
+           {
+            "@sequence": "2",
+            "@data-format": "original",
+            "inventor-name": {
+             "name": {
+              "$": "王　五"
+             }
+            }
+           },
+           {
+            "@sequence": "1",
+            "@data-format": "original",
+            "inventor-name": {
+             "name": {
+              "$": "张三"
+             }
+            }
+           },
+           {
+            "@sequence": "1",
+            "@data-format": "epodoc",
+            "inventor-name": {
+             "name": {
+              "$": "ZHANG SAN [CN]"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "invention-title": [
+         {
+          "@lang": "en",
+          "$": "Water-based finishing agent for <b>leather</b>"
+         },
+         {
+          "@lang": "ol",
+          "$": "一种皮革用水性涂饰剂"
+         }
+        ]
+       },
+       "abstract": [
+        {
+         "@lang": "en",
+         "p": {
+          "$": "A water-based finishing agent with particles <100 nm."
+         }
+        },
+        {
+         "@lang": "ol",
+         "p": [
+          {
+           "$": "本发明公开了一种水性涂饰剂。"
+          },
+          {
+           "$": "粒径小于100纳米。"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "exchange-document": {
+       "@family-id": "90000002",
+       "@country": "CN",
+       "@doc-number": "223900002",
+       "@kind": "U",
+       "bibliographic-data": {
+        "publication-reference": {
+         "document-id": {
+          "@document-id-type": "docdb",
+          "country": {
+           "$": "CN"
+          },
+          "doc-number": {
+           "$": "223900002"
+          },
+          "kind": {
+           "$": "U"
+          },
+          "date": {
+           "$": "20261030"
+          }
+         }
+        },
+        "classifications-ipcr": {
+         "classification-ipcr": {
+          "@sequence": "1",
+          "text": {
+           "$": "C14B   1/   00            A I"
+          }
+         }
+        },
+        "parties": {
+         "applicants": {
+          "applicant": {
+           "@sequence": "1",
+           "@data-format": "epodoc",
+           "applicant-name": {
+            "name": {
+             "$": "EXAMPLE MACHINERY CO LTD [CN]"
+            }
+           }
+          }
+         }
+        },
+        "invention-title": {
+         "@lang": "ol",
+         "$": "一种皮革削匀机"
+        }
+       }
+      }
+     },
+     {
+      "exchange-document": {
+       "@family-id": "90000003",
+       "@country": "CN",
+       "@doc-number": "223900003",
+       "@kind": "A",
+       "bibliographic-data": {
+        "publication-reference": {
+         "document-id": [
+          {
+           "@document-id-type": "docdb",
+           "country": {
+            "$": "CN"
+           },
+           "doc-number": {
+            "$": "223900003"
+           },
+           "kind": {
+            "$": "A"
+           },
+           "date": {
+            "$": "20261106"
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}
