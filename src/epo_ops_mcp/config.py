@@ -30,6 +30,9 @@ class Settings(BaseSettings):
 
     # --- transport -----------------------------------------------------------
     epo_transport: Literal["stdio", "http"] = "stdio"
+    # http is for local testing only (no auth): bind to loopback unless you add a proxy.
+    epo_http_host: str = "127.0.0.1"
+    epo_http_port: int = Field(default=8000, ge=1, le=65535)
 
     # --- OPS -----------------------------------------------------------------
     ops_base_url: str = "https://ops.epo.org/3.2"

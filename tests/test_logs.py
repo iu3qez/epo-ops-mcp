@@ -119,3 +119,17 @@ def test_logging_never_writes_to_stdout(capsys):
     assert captured.out == ""
     assert "hello" in captured.err
     logging.getLogger().handlers.clear()
+
+
+def test_fastmcp_logs_are_json_and_redacted():
+    import fastmcp  # noqa: F401  (installs its Rich handlers on import)
+
+    REDACTOR.reset()
+    REDACTOR.add_secret(SECRET)
+    buf = io.StringIO()
+    configure_logging("INFO", stream=buf)
+    logging.getLogger("fastmcp.server").warning("tool failed with %s", SECRET)
+    line = buf.getvalue().strip().splitlines()[-1]
+    assert json.loads(line)["logger"] == "fastmcp.server"
+    assert SECRET not in line
+    REDACTOR.reset()

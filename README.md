@@ -8,7 +8,24 @@ Claude task that has no access to secrets.
 It was built for monthly monitoring of Chinese patents in the leather/tanning sector, but the
 tools are generic: search by IPC, full text, applicant and inventor.
 
-> **Status:** phase 0 (bootstrap). Not usable yet.
+> **Status:** server and tools implemented and tested against a mocked OPS. Not yet verified
+> against the live service (phase 1 probe) nor deployed behind mcp-proxy (phase 7).
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `ops_search_ipc` | Every publication under the given IPC codes in a publication-date range |
+| `ops_search_fulltext` | Full-text (`txt=`) search, optionally restricted to IPC codes |
+| `ops_search_applicant` | Watch list by applicant names, in original characters, with per-name counts |
+| `ops_search_inventor` | Same, by inventor |
+| `ops_status` | Credentials, token, OPS throttling state, quota headers, cache. No OPS call |
+
+Search results come back in pages of at most ~30k characters, each within a ~45 s time budget.
+While `complete` is `false`, call the same tool again with the same arguments plus
+`cursor=<next_cursor>`. An error mid-collection is returned together with a cursor, so the
+search can be resumed later. The cursor is signed with `EPO_CURSOR_SECRET`; without it, the
+server uses a random secret and cursors stop working after a restart.
 
 ## Documentation
 
@@ -32,6 +49,8 @@ The proxy adds OAuth 2.1, TLS and routing. The transport can be changed through 
 uv sync
 uv run pytest
 uv run ruff check && uv run ruff format --check
+# stdio handshake with the mcp 1.x client SDK that mcp-proxy uses
+uv run --no-project --with "mcp>=1.30,<2" python scripts/smoke_stdio.py
 ```
 
 Tests use mocked OPS responses only. The scripts in `scripts/` that call the real OPS need

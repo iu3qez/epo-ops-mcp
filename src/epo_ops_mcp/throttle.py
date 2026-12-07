@@ -100,6 +100,7 @@ class Throttle:
         self._last_sent: float | None = None
         self._blocked_until = 0.0
         self.last_state: ThrottleState | None = None
+        self.last_header: str | None = None
 
     # -- observations ---------------------------------------------------------
 
@@ -108,6 +109,7 @@ class Throttle:
         state = parse_throttling(header)
         if state is None:
             return
+        self.last_header = header
         self.last_state = state
         svc = state.service(self.service)
         if svc is None:
@@ -160,6 +162,7 @@ class Throttle:
         state = self.last_state
         svc = state.service(self.service) if state else None
         return {
+            "raw": self.last_header,
             "system_state": state.system if state else None,
             "service": self.service,
             "color": svc.color if svc else None,

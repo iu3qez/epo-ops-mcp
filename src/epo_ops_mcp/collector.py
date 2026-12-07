@@ -292,7 +292,13 @@ class Collector:
         self, params: SearchParams | None = None, *, cursor: str | None = None
     ) -> dict[str, Any]:
         if cursor:
+            expected = params
             params, st, meta = self._load(cursor)
+            if expected is not None and expected != params:
+                raise CursorError(
+                    "next_cursor belongs to a different search: pass it back with exactly "
+                    "the arguments of the call that returned it"
+                )
         else:
             if params is None:
                 raise ValueError("params or cursor required")

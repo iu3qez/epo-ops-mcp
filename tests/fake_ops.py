@@ -104,6 +104,9 @@ class FakeOps:
         self.fail: dict[int, Exception] = {}  # call index -> exception to raise
         self.max_or_values: int | None = None  # simulate 413 above this
 
+    def status(self) -> dict:
+        return {"fake": True, "calls": len(self.calls)}
+
     def matching(self, cql: str) -> list[Doc]:
         lo, hi = (
             date(int(s[:4]), int(s[4:6]), int(s[6:])) for s in _WINDOW_RE.search(cql).groups()

@@ -11,6 +11,9 @@ dependencies = [
     "pydantic-settings>=2.4",
 ]
 
+[project.scripts]
+epo-ops-mcp = "epo_ops_mcp.server:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",

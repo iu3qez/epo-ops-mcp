@@ -114,7 +114,17 @@ def configure_logging(level: str = "INFO", stream: TextIO | None = None) -> logg
     # httpx logs every request at INFO: too chatty, and we log our own summary.
     for noisy in ("httpx", "httpcore"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
+    adopt_logger("fastmcp")
     return handler
+
+
+def adopt_logger(name: str) -> None:
+    """Send a library logger that installs its own handlers (FastMCP: Rich, with
+    propagate=False) through our JSON + redaction handler instead."""
+    logger = logging.getLogger(name)
+    for existing in list(logger.handlers):
+        logger.removeHandler(existing)
+    logger.propagate = True
 
 
 def log_event(logger: logging.Logger, msg: str, level: int = logging.INFO, **fields: Any) -> None:

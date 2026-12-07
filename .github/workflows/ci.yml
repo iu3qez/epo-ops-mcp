@@ -23,3 +23,5 @@ jobs:
       - run: uv run ruff format --check
       # Mocked OPS only: CI never holds OPS credentials
       - run: uv run pytest -q
+      # mcp-proxy talks to its children with the 1.x SDK: check the legacy handshake over stdio
+      - run: uv run --no-project --with "mcp>=1.30,<2" python scripts/smoke_stdio.py
