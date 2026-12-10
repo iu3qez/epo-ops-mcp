@@ -46,7 +46,8 @@ class Settings(BaseSettings):
     ops_throttle_margin: float = Field(default=0.2, ge=0)
     ops_bisect_threshold: int = Field(default=1900, ge=1, le=2000)
     ops_max_range: int = Field(default=100, ge=1, le=100)
-    ops_max_terms: int = Field(default=20, ge=2)
+    # Not documented by OPS; the live probe had 201 terms accepted. 50 keeps queries modest.
+    ops_max_terms: int = Field(default=50, ge=2)
     ops_max_retries: int = Field(default=5, ge=0)
     cache_ttl_s: float = Field(default=3600.0, ge=0)
     # Parsed pages of up to 100 records; ~0.3 MB each with abstracts.

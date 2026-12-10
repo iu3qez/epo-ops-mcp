@@ -8,8 +8,9 @@ Claude task that has no access to secrets.
 It was built for monthly monitoring of Chinese patents in the leather/tanning sector, but the
 tools are generic: search by IPC, full text, applicant and inventor.
 
-> **Status:** server and tools implemented and tested against a mocked OPS. Not yet verified
-> against the live service (phase 1 probe) nor deployed behind mcp-proxy (phase 7).
+> **Status:** server and tools implemented, checked against the live OPS service (phase 1
+> probe, findings below) and deployed behind mcp-proxy (phase 7). Acceptance against a past
+> report edition (phase 8) is still to do.
 
 ## Tools
 
@@ -26,6 +27,28 @@ While `complete` is `false`, call the same tool again with the same arguments pl
 `cursor=<next_cursor>`. An error mid-collection is returned together with a cursor, so the
 search can be resumed later. The cursor is signed with `EPO_CURSOR_SECRET`; without it, the
 server uses a random secret and cursors stop working after a restart.
+
+## What OPS actually does
+
+Checked live with [`scripts/probe.py`](scripts/probe.py) on 2026-12-09 (CN publications of
+October 2026). The real response is kept as a test fixture
+([`tests/fixtures/ops_cn_c14c_202610.json`](tests/fixtures/ops_cn_c14c_202610.json)).
+
+| Question | Answer | Consequence |
+|---|---|---|
+| Does `ic=C14C` cover every group under it? | Yes (`C14C3/16` hits are a subset) | Subclasses are searched as given |
+| `ic=C14C3/00`? | Literal code: 404 when no document carries `/00` exactly. `ic=C14C3` covers 3/00 and all 3/xx | `X/00` is rewritten to `X` |
+| Do IPC groups need quotes? | No, same result with or without | Groups are quoted anyway |
+| Term limit (the "~20" from the EPO forum) | None seen: 201 single tokens and 60 quoted names (CJK, or five Latin words) accepted, and the last OR term is still honoured | `OPS_MAX_TERMS` default 50 |
+| Main IPC | No main/secondary flag in search results (`... A I` only); `@sequence` is the office's order | `ipc_main` = first listed; `ipc` has them all |
+| Quota header units | Cumulative response **bytes** per hour / week | `ops_status` reports `*_bytes` |
+| `Range` as a POST body parameter | Rejected (CQL syntax error) | Only the `X-OPS-Range` header is used |
+| Zero hits | 404 `SERVER.EntityNotFound` | Treated as an empty page |
+| Does `pa=` match parts of names? | Yes: a CJK name matches longer names containing it; Latin matches by word | Records carry `matched_names` (exact / contains) |
+| Name formats on recent CN documents | Chinese original on 34/34; Latin (epodoc) on 3/34 | Watch lists must use Chinese names |
+| English title / abstract | Only on documents ~4+ weeks old (3/34) | The report must translate the rest |
+| Full text (`txt=`) language | English index: `txt=leather` finds 1,252 October CN documents (most with no English text returned); `txt="鞣剂"` finds none | `ops_search_fulltext` asks for English terms |
+| Throttling | `overloaded` state, `search=green:5` (5 per minute) | A 45 s call fits ~3–4 searches; expect several cursor pages |
 
 ## Documentation
 

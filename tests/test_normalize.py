@@ -70,6 +70,11 @@ def test_ipc_matches():
     assert ipc_matches("C14C3/00", "C14C3/00")
     assert not ipc_matches("C14C3/02", "C14C3/00")
     assert not ipc_matches("C14B1/00", "C14C")
+    # main group: its own subgroups only, not 13/xx or 31/xx
+    assert ipc_matches("C14C3/16", "C14C3")
+    assert ipc_matches("C14C3/00", "C14C3")
+    assert not ipc_matches("C14C13/00", "C14C3")
+    assert not ipc_matches("C14C31/00", "C14C3")
 
 
 def test_iso_date():
@@ -226,3 +231,50 @@ def test_match_names_exact_and_contains(full):
 def test_match_names_ignores_fullwidth_space_and_case():
     assert match_names(["王　五"], ["王 五"]) == {"王 五": "exact"}
     assert match_names(["ZHANG SAN [CN]"], ["zhang san"]) == {"zhang san": "contains"}
+
+
+# --- a real OPS response (live probe, 2026-12-09): ic=C14C, CN, October 2026 ----------
+
+REAL = Path(__file__).parent / "fixtures" / "ops_cn_c14c_202610.json"
+
+
+@pytest.fixture(scope="module")
+def real():
+    return parse_search(json.loads(REAL.read_text(encoding="utf-8")))
+
+
+def test_real_response_parses_cleanly(real):
+    assert real.total == 34
+    assert len(real.records) == 34
+    assert real.warnings == []
+    kinds = sorted({r.kind for r in real.records})
+    assert kinds == ["A", "U"]
+    assert not any(r.kind_conflict for r in real.records)
+
+
+def test_real_record_fields(real):
+    rec = next(r for r in real.records if r.publication_number == "CN123005007A")
+    d = rec.to_dict(include_abstract=True)
+    assert d["publication_date"] == "2026-10-30"
+    assert d["application_date"] == "2026-08-17"
+    assert d["title"] == "一种低游离双酚酚醛型合成鞣剂及其制备工艺"
+    assert d["title_lang"] == "zh"
+    assert d["title_en"] is None  # too recent for an English title
+    assert d["applicants"] == ["史密特（南京）皮革化学品有限公司"]  # noqa: RUF001 (real full-width parens)
+    assert d["ipc"] == ["C14C3/16"]
+    # CN abstracts start with "[0001]": the paragraph number is dropped
+    assert d["abstract"].startswith("本发明涉及皮革化学品技术领域")
+
+
+def test_real_secondary_ipc_hit(real):
+    # Found by ic=C14C although its first-listed (main) class is elsewhere.
+    rec = next(r for r in real.records if r.publication_number == "CN123004737A")
+    assert rec.ipc_main == "A23L29/00"
+    assert "C14C1/06" in rec.ipc
+    assert any(ipc_matches(code, "C14C") for code in rec.ipc)
+
+
+def test_real_english_only_on_older_documents(real):
+    with_en = [r for r in real.records if r.title_en]
+    assert 0 < len(with_en) < 5
+    assert all(r.publication_date <= "2026-10-02" for r in with_en)

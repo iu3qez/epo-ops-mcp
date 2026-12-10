@@ -203,10 +203,10 @@ Cinque tool con FastMCP, `output_schema=None`.
 | # | Cosa | Come si chiude |
 |---|---|---|
 | V1 | Timeout reale del task schedulato (Claude Code cloud o limiti claude.ai?) | Fase 9: un tool di prova o `ops_status` con sleep configurabile in DEBUG. Se è più ampio, alzare `OPS_CALL_BUDGET_S` |
-| V2 | Come OPS conta i termini dei nomi CJK | Fase 1, probe 3 |
-| V3 | Unità degli header di quota | Fase 1, probe 6 |
+| V2 | Come OPS conta i termini dei nomi CJK | **Chiusa (probe 2026-12-09):** un nome tra virgolette vale un termine e il limite di ~20 non esiste (accettati 201 termini e 60 nomi). `OPS_MAX_TERMS` = 50 |
+| V3 | Unità degli header di quota | **Chiusa:** byte di risposta cumulati (ora / settimana) |
 | V5 | Se claude.ai invia un `progressToken` e se ne tiene conto | Non bloccante: il cursore rende il problema irrilevante. Si può aggiungere `ctx.report_progress` gratis |
-| — | `ic` gerarchico, IPC principale, forma JSON reale | Fase 1, probe 1, 2, 5 |
+| — | `ic` gerarchico, IPC principale, forma JSON reale | **Chiusa:** `ic=C14C` è gerarchico, `ic=X/00` è letterale (→ `X`); nessun flag di IPC principale (primo elencato). Dettagli nel README |
 | — | mcp-proxy 0.15 contro risposte stdio da 30k caratteri e 45 s | Fase 7, smoke test attraverso il proxy |
 
 V4 (dimensione del risultato) è chiusa da A5 e la revisione di protocollo da A2.

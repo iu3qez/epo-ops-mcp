@@ -97,7 +97,7 @@ class SearchParams:
         ipc: list[str] | tuple[str, ...] | None = None,
         text: str | None = None,
         names: list[str] | tuple[str, ...] | None = None,
-        max_terms: int = 20,
+        max_terms: int = 50,
     ) -> SearchParams:
         if tool not in TOOLS:
             raise ValueError(f"unknown tool {tool!r}")

@@ -31,7 +31,7 @@ def test_defaults_match_the_plan():
     assert s.ops_page_max_chars == 30_000
     assert s.ops_bisect_threshold == 1900
     assert s.ops_max_range == 100
-    assert s.ops_max_terms == 20
+    assert s.ops_max_terms == 50
 
 
 def test_starts_without_credentials():

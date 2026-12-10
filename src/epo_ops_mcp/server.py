@@ -46,9 +46,20 @@ Report coverage from the last page: total_hits_raw, returned_total, filtered_out
 dropped by the kind filter), truncated and warnings. truncated=true means some hits could not
 be retrieved: say so, never claim completeness.
 
-OPS facts: names match only in ORIGINAL characters (pa="陕西科技大学", not a transliteration);
-title search does not work for CN documents; txt= (full text) does. Abstracts are omitted
-unless include_abstract=true (re-running a recent query with it costs no extra OPS calls).
+OPS facts (checked live):
+- Give names in ORIGINAL characters (pa="陕西科技大学"). Recent CN documents carry only the
+  Chinese name: the Latin (epodoc) form is added weeks later, for a minority of documents.
+- Name search matches PARTS of names: a CJK name also hits longer names that contain it,
+  a Latin name matches by word. Check each record's matched_names (exact / contains).
+- English title/abstract (title_en, abstract_en) is usually null for documents published
+  in the last ~4 weeks: translate from the Chinese yourself when needed.
+- ipc lists every class; ipc_main is the first listed. A document found by IPC may carry
+  the searched class only as a secondary one.
+- Title search does not work for CN documents; txt= (full text) does, with ENGLISH words
+  only (txt=leather finds recent Chinese-only documents, txt=鞣剂 finds nothing).
+- Abstracts are omitted unless include_abstract=true (re-running a recent query with it
+  costs no extra OPS calls).
+- Under load OPS allows ~5 searches per minute, so a large search spans several cursor pages.
 """
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHint=True)
@@ -89,7 +100,12 @@ Cursor = Annotated[
 ]
 IpcList = Annotated[
     list[str],
-    Field(description="IPC codes, OR-ed: subclass (C14C) or group (D06N3/00)."),
+    Field(
+        description=(
+            "IPC codes, OR-ed: subclass (C14C), main group (C14C3 or C14C3/00, both covering "
+            "its subgroups) or subgroup (C14C3/16)."
+        )
+    ),
 ]
 Names = Annotated[
     list[str],
@@ -224,7 +240,9 @@ def create_server(settings: Settings | None = None, *, services: Services | None
             Field(
                 description=(
                     "Full-text term (OPS txt= index: title, abstract, claims as available). "
-                    "One word or a phrase, e.g. 'leather' or '皮革'."
+                    "One ENGLISH word or phrase, e.g. 'leather' or 'chrome free tanning'. "
+                    "The index is English: it finds recent CN documents whose returned text "
+                    "is Chinese only, but Chinese words such as '鞣剂' find nothing."
                 )
             ),
         ],

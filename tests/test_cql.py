@@ -27,10 +27,19 @@ def test_single_value_has_no_parentheses():
     assert spec.cql(*W) == 'ic=C14C and pd within "20261001 20261130"'
 
 
-def test_ipc_group_is_quoted_and_compacted():
-    assert normalize_ipc(" d06n 3/00 ") == "D06N3/00"
-    (spec,) = ipc_specs(["D06N3/00"], country="CN", max_terms=20)
-    assert 'ic="D06N3/00"' in spec.cql(*W)
+def test_ipc_subgroup_is_quoted_and_compacted():
+    assert normalize_ipc(" d06n 3/14 ") == "D06N3/14"
+    (spec,) = ipc_specs(["D06N3/14"], country="CN", max_terms=20)
+    assert 'ic="D06N3/14"' in spec.cql(*W)
+
+
+def test_ipc_main_group_00_becomes_hierarchical():
+    # Live OPS: ic=C14C3/00 is literal (404), ic=C14C3 covers 3/00 and every 3/xx.
+    assert normalize_ipc(" d06n 3/00 ") == "D06N3"
+    assert normalize_ipc("C14C3") == "C14C3"
+    assert normalize_ipc("C14C3/001") == "C14C3/001"
+    (spec,) = ipc_specs(["C14C3/00", "C14C3"], country="CN", max_terms=20)
+    assert spec.cql(*W).startswith("ic=C14C3 and ")
 
 
 @pytest.mark.parametrize("bad", ["C14", "Z14C", "C14C/00", "leather", ""])

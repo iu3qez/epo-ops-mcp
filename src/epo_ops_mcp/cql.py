@@ -6,14 +6,14 @@ Every tool reduces to "an OR-list of values on one index, plus fixed clauses":
     txt=leather and (ic=C09D or ic=D06N) and pd within "..." and pn=CN
     (pa="陕西科技大学" or pa="兴业皮革科技股份有限公司") and pd within "..." and pn=CN
 
-OPS rejects queries with more than ~20 terms (413; EPO forum, not in the
-guide), so the OR-list is split into chunks that fit `max_terms` together with
-the fixed clauses. The date window is *not* baked in: the collector bisects it,
-so a `QuerySpec` renders CQL for any window.
-
-How OPS counts a quoted CJK name toward the limit is still unverified (plan
-§5 phase 1, check 3). `term_cost()` is the single place to change once the
-probe answers it.
+The OR-list is split into chunks of at most `max_terms` terms, fixed clauses
+included. The guide documents no term limit, and the ~20 reported on the EPO
+forum does not hold: the live probe (2026-12-09, scripts/probe.py) had 201
+single-token terms and 60 quoted names (CJK, or five Latin words each)
+accepted, with the last OR term still honoured. Chunking stays as a guard
+against oversized queries (413 still splits the list), with a default of 50.
+The date window is *not* baked in: the collector bisects it, so a `QuerySpec`
+renders CQL for any window.
 """
 
 from __future__ import annotations
@@ -22,8 +22,9 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-# IPC: subclass (C14C) or group (C14C3/00, D06N3/14). Spaces are tolerated on input.
-_IPC_RE = re.compile(r"^[A-H]\d{2}[A-Z](\d{1,4}/\d{1,6})?$")
+# IPC: subclass (C14C), main group (C14C3, C14C3/00) or subgroup (D06N3/14).
+# Spaces are tolerated on input.
+_IPC_RE = re.compile(r"^[A-H]\d{2}[A-Z](\d{1,4}(/\d{1,6})?)?$")
 _COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
 _BARE_WORD_RE = re.compile(r"^[A-Za-z0-9]+$")
 _CQL_KEYWORDS = {"and", "or", "not", "prox", "within", "any", "all"}
@@ -56,15 +57,22 @@ def term(value: str) -> str:
 
 
 def term_cost(value: str) -> int:
-    """Terms a value counts for against OPS's limit. Assumed 1 until probed."""
+    """Terms a value counts for. A quoted name or phrase is one (probe check 3)."""
     return 1
 
 
 def normalize_ipc(code: str) -> str:
+    """Compact, upper-case IPC code; a main group "X/00" becomes "X".
+
+    OPS treats `ic=C14C3/00` as that literal code (404 when no document carries
+    it), while `ic=C14C3` covers 3/00 and every subgroup 3/xx (probe check 2).
+    """
     compact = re.sub(r"\s+", "", code or "").upper()
     if not _IPC_RE.match(compact):
-        raise QueryError(f"invalid IPC code {code!r} (expected e.g. C14C or D06N3/00)")
-    return compact
+        raise QueryError(
+            f"invalid IPC code {code!r} (expected e.g. C14C, C14C3, D06N3/00 or C14C3/16)"
+        )
+    return compact.removesuffix("/00")
 
 
 def normalize_country(country: str | None) -> str | None:

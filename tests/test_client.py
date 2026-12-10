@@ -292,7 +292,7 @@ async def test_quota_headers_and_status(clock):
     c = client(ops, clock)
     await c.search_biblio("ic=C14C", 1, 10)
     st = c.status()
-    assert st["quota"] == {"individual_per_hour_used": 3006, "registered_per_week_used": 900006}
+    assert st["quota"] == {"individual_per_hour_bytes": 3006, "registered_per_week_bytes": 900006}
     assert st["stats"]["requests"] == 1
     assert st["throttle"]["limit_per_min"] == 30
     assert st["has_token"] is True

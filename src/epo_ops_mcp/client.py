@@ -41,9 +41,10 @@ SEARCH_PATH = "/rest-services/published-data/search/biblio"
 BACKOFF_BASE_S = 1.0
 BACKOFF_CAP_S = 30.0
 QUOTA_HEADERS = {
-    "X-IndividualQuotaPerHour-Used": "individual_per_hour_used",
-    "X-RegisteredQuotaPerWeek-Used": "registered_per_week_used",
-    "X-RegisteredPayingQuotaPerWeek-Used": "registered_paying_per_week_used",
+    # Cumulative response bytes, not request counts (probe check 6).
+    "X-IndividualQuotaPerHour-Used": "individual_per_hour_bytes",
+    "X-RegisteredQuotaPerWeek-Used": "registered_per_week_bytes",
+    "X-RegisteredPayingQuotaPerWeek-Used": "registered_paying_per_week_bytes",
 }
 _BACKOFF_CODES = {ErrorCode.THROTTLED, ErrorCode.SERVER_ERROR, ErrorCode.NETWORK}
 

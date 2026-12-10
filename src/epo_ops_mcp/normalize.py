@@ -88,10 +88,16 @@ def parse_ipc_text(raw: str | None) -> str | None:
 
 
 def ipc_matches(code: str, query_code: str) -> bool:
-    """Does a record's IPC fall under a query code? `C14C` covers `C14C3/00`."""
+    """Does a record's IPC fall under a query code?
+
+    Subclass `C14C` covers everything in it; main group `C14C3` covers 3/00 and
+    3/xx but not 13/xx or 31/xx; a subgroup matches only itself.
+    """
     if "/" in query_code:
         return code == query_code
-    return code.startswith(query_code)
+    if len(query_code) == 4:
+        return code.startswith(query_code)
+    return code.split("/", 1)[0] == query_code
 
 
 # --- record ----------------------------------------------------------------------
@@ -173,6 +179,16 @@ def _pick_language(
     return by_lang[main], _lang(main, country), english
 
 
+_PARA_NUMBER_RE = re.compile(r"(?m)^\s*\[\d{4}\]\s*")
+
+
+def _strip_para_numbers(value: str | None) -> str | None:
+    """CN abstracts start with a paragraph number ("[0001]    本发明…"); drop it."""
+    if not value:
+        return value
+    return _PARA_NUMBER_RE.sub("", value).strip() or None
+
+
 def _docdb_id(reference: Any) -> dict[str, Any]:
     for doc_id in as_list((reference or {}).get("document-id")):
         if isinstance(doc_id, dict) and doc_id.get("@document-id-type") == "docdb":
@@ -237,7 +253,9 @@ def _ipc(biblio: dict[str, Any]) -> tuple[list[str], str | None]:
     for _, code in entries:
         if code not in codes:
             codes.append(code)
-    # Assumption pending probe check 5: sequence 1 is the main classification.
+    # The search response carries no main/secondary flag: the fixed-width text ends in
+    # "A I" only (probe check 5). ipc_main is the first listed (sequence 1), which is
+    # the order the office published. A hit on a later code means a secondary class.
     return codes, (codes[0] if codes else None)
 
 
@@ -259,6 +277,7 @@ def normalize_document(doc: dict[str, Any]) -> Record:
     app = _docdb_id(biblio.get("application-reference"))
     title, title_lang, title_en = _pick_language(as_list(biblio.get("invention-title")), country)
     abstract, abstract_lang, abstract_en = _pick_language(as_list(doc.get("abstract")), country)
+    abstract, abstract_en = _strip_para_numbers(abstract), _strip_para_numbers(abstract_en)
     parties = biblio.get("parties")
     applicants, applicants_all = _party_names(parties, "applicants", "applicant", "applicant-name")
     inventors, inventors_all = _party_names(parties, "inventors", "inventor", "inventor-name")
